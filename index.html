@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#09090b">
+    <title>Turbo Optimizer | v5 Pro Final</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        background: '#07070a',
+                        panel: '#111116',
+                        border: '#1f1f28',
+                        primary: '#00d9ff',
+                        secondary: '#a855f7',
+                        success: '#22d3a5',
+                        danger: '#f43f5e',
+                        warning: '#f59e0b',
+                        gofile: '#00d9ff',
+                        catbox: '#f97316',
+                    },
+                    fontFamily: {
+                        sans: ['Syne', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        * { box-sizing: border-box; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #2a2a35; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f52; }
+
+        body {
+            background-color: #07070a;
+            background-image:
+                radial-gradient(ellipse 80% 50% at 20% -10%, rgba(0,217,255,0.07) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 110%, rgba(168,85,247,0.07) 0%, transparent 60%);
+            background-attachment: fixed;
+        }
+
+        .glass {
+            background: rgba(13, 13, 20, 0.75);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .glass-bright {
+            background: rgba(17, 17, 26, 0.90);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #00d9ff, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .drop-active {
+            border-color: #00d9ff !important;
+            background: rgba(0,217,255,0.04) !important;
+            box-shadow: 0 0 40px rgba(0,217,255,0.08) inset;
+        }
+
+        .progress-track {
+            background: #1a1a24;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #00d9ff, #a855f7);
+            box-shadow: 0 0 14px rgba(0,217,255,0.45);
+            transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.03), transparent);
+            pointer-events: none;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spin { animation: spin 0.8s linear infinite; }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .animate-in { animation: fadeSlideUp 0.4s ease forwards; }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+        .pulse-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
+
+        @keyframes scanline {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+        .terminal-scanline {
+            position: absolute;
+            left: 0; right: 0;
+            height: 40px;
+            background: linear-gradient(transparent, rgba(0,217,255,0.025), transparent);
+            pointer-events: none;
+            animation: scanline 4s linear infinite;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d9ff, #0ea5e9);
+            color: #030712;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 24px rgba(0,217,255,0.28);
+        }
+        .btn-primary:hover:not(:disabled) {
+            box-shadow: 0 0 36px rgba(0,217,255,0.45);
+            transform: translateY(-1px);
+        }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        .copy-btn {
+            font-size: 0.7rem;
+            font-family: 'JetBrains Mono', monospace;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            transition: all 0.18s ease;
+            cursor: pointer;
+            border: 1px solid;
+            white-space: nowrap;
+        }
+
+        .upload-card {
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.06);
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .upload-card.gofile-card { background: rgba(0, 217, 255, 0.04); }
+        .upload-card.catbox-card { background: rgba(249, 115, 22, 0.04); }
+        .upload-card.success-gofile { border-color: rgba(0,217,255,0.35); }
+        .upload-card.success-catbox { border-color: rgba(249,115,22,0.35); }
+        .upload-card.failed-card { border-color: rgba(244,63,94,0.3); background: rgba(244,63,94,0.03); }
+
+        .link-input {
+            background: rgba(0,0,0,0.35);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: #a1a1aa;
+            width: 100%;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .link-input:focus { border-color: rgba(0,217,255,0.4); }
+    </style>
+</head>
+<body class="text-zinc-100 font-sans min-h-screen flex flex-col p-4 md:p-8 antialiased">
+
+    <!-- ── HEADER ── -->
+    <header class="max-w-6xl mx-auto w-full flex justify-between items-center mb-8">
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl flex items-center justify-center shadow-lg" style="background: linear-gradient(135deg,#00d9ff,#a855f7);">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#030712" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight">Turbo <span class="gradient-text">Optimizer</span></h1>
+                <p class="text-xs text-zinc-500 font-mono mt-0.5">v5.0 Pro Final &bull; Client-Side Engine</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <div id="status-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full glass border border-zinc-800 text-xs font-mono text-zinc-400 transition-all">
+                <div id="status-dot" class="w-2 h-2 rounded-full bg-zinc-600"></div>
+                <span id="status-text">Idle</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ── MAIN GRID ── -->
+    <main class="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
+
+        <!-- ═══ LEFT COLUMN ═══ -->
+        <div class="lg:col-span-5 flex flex-col gap-5">
+
+            <!-- Drop Zone -->
+            <div id="drop-zone" class="glass rounded-2xl border-2 border-dashed border-zinc-800 hover:border-primary/50 transition-all duration-300 relative group cursor-pointer flex flex-col items-center justify-center text-center p-10 min-h-[230px]">
+                <input type="file" id="file-input" multiple accept=".txt" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-4 transition-all duration-300 group-hover:scale-110" style="background: rgba(0,217,255,0.08); border: 1px solid rgba(0,217,255,0.15);">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#00d9ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <h3 class="text-lg font-bold text-zinc-100 mb-1">Upload Combo Lists</h3>
+                <p class="text-sm text-zinc-500 max-w-xs leading-relaxed">Drag &amp; drop <span class="text-primary font-mono">.txt</span> files here. Processing starts instantly on drop.</p>
+                <p class="text-xs text-zinc-600 font-mono mt-3">Supports multiple files &bull; All processing is local</p>
+            </div>
+
+            <!-- Action Panel (shown after processing) -->
+            <div id="action-panel" class="hidden flex flex-col gap-3">
+                <button id="btn-download" class="btn-primary w-full py-3.5 px-5 rounded-xl flex items-center justify-center gap-2.5 text-sm">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Download Cleaned File
+                </button>
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="btn-copy" class="py-2.5 glass rounded-xl flex items-center justify-center gap-2 text-sm font-semibold text-zinc-200 border border-zinc-700 hover:border-zinc-500 transition-colors">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        Copy to Clipboard
+                    </button>
+                    <button id="btn-share" class="py-2.5 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold text-white border border-purple-700/60 hover:border-purple-500 transition-all" style="background: rgba(168,85,247,0.15); box-shadow: 0 0 18px rgba(168,85,247,0.15);">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                        Upload to Both
+                    </button>
+                </div>
+            </div>
+
+            <!-- Share Cards Container -->
+            <div id="share-container" class="hidden flex flex-col gap-3 animate-in">
+                <div class="flex items-center justify-between mb-1">
+                    <p class="text-xs font-mono text-zinc-500 uppercase tracking-widest">Share Links</p>
+                    <div id="share-global-status" class="text-xs font-mono text-zinc-500"></div>
+                </div>
+
+                <!-- GoFile Card -->
+                <div id="card-gofile" class="upload-card gofile-card">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: rgba(0,217,255,0.12);">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00d9ff" stroke-width="2.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-primary font-mono">GoFile.io</p>
+                                <p class="text-xs text-zinc-600 font-mono">10 GB &bull; Permanent</p>
+                            </div>
+                        </div>
+                        <div id="gofile-status" class="flex items-center gap-1.5">
+                            <svg class="spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00d9ff" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                            <span class="text-xs font-mono text-zinc-400">Uploading...</span>
+                        </div>
+                    </div>
+                    <div id="gofile-link-row" class="hidden flex items-center gap-2">
+                        <input id="gofile-link" type="text" readonly onclick="this.select()" class="link-input" placeholder="">
+                        <button onclick="copyLink('gofile-link', this)" class="copy-btn" style="color:#00d9ff; border-color: rgba(0,217,255,0.35); background: rgba(0,217,255,0.08);">COPY</button>
+                    </div>
+                    <p id="gofile-note" class="text-xs text-zinc-600 font-mono hidden"></p>
+                </div>
+
+                <!-- Catbox Card -->
+                <div id="card-catbox" class="upload-card catbox-card">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: rgba(249,115,22,0.12);">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-orange-400 font-mono">Litterbox (Catbox)</p>
+                                <p class="text-xs text-zinc-600 font-mono">1 GB &bull; 24h TTL</p>
+                            </div>
+                        </div>
+                        <div id="catbox-status" class="flex items-center gap-1.5">
+                            <svg class="spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                            <span class="text-xs font-mono text-zinc-400">Uploading...</span>
+                        </div>
+                    </div>
+                    <div id="catbox-link-row" class="hidden flex items-center gap-2">
+                        <input id="catbox-link" type="text" readonly onclick="this.select()" class="link-input" placeholder="">
+                        <button onclick="copyLink('catbox-link', this)" class="copy-btn" style="color:#f97316; border-color: rgba(249,115,22,0.35); background: rgba(249,115,22,0.08);">COPY</button>
+                    </div>
+                    <p id="catbox-note" class="text-xs text-zinc-600 font-mono hidden"></p>
+                </div>
+            </div>
+
+        </div><!-- end left col -->
+
+        <!-- ═══ RIGHT COLUMN ═══ -->
+        <div class="lg:col-span-7 flex flex-col gap-5">
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="stat-card glass rounded-2xl p-4">
+                    <p class="text-xs text-zinc-500 font-mono uppercase tracking-wider mb-2">Total Lines</p>
+                    <p id="stat-total" class="text-2xl font-bold font-mono text-zinc-200">0</p>
+                </div>
+                <div class="stat-card glass rounded-2xl p-4">
+                    <p class="text-xs font-mono uppercase tracking-wider mb-2 text-primary">Valid Hits</p>
+                    <p id="stat-unique" class="text-2xl font-bold font-mono text-primary">0</p>
+                </div>
+                <div class="stat-card glass rounded-2xl p-4">
+                    <p class="text-xs font-mono uppercase tracking-wider mb-2 text-danger">Dupes</p>
+                    <p id="stat-dupes" class="text-2xl font-bold font-mono text-danger">0</p>
+                </div>
+                <div class="stat-card glass rounded-2xl p-4">
+                    <p class="text-xs text-zinc-500 font-mono uppercase tracking-wider mb-2">Speed</p>
+                    <p class="text-2xl font-bold font-mono"><span id="stat-speed">0</span><span class="text-xs text-zinc-600 ml-1">L/s</span></p>
+                </div>
+            </div>
+
+            <!-- Progress + Domain -->
+            <div class="glass rounded-2xl p-5 flex flex-col gap-4">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs text-zinc-500 font-mono uppercase tracking-wider mb-1.5">Top Domain</p>
+                        <p id="stat-domain" class="text-base font-semibold text-zinc-200 font-mono">—</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs text-zinc-500 font-mono uppercase tracking-wider mb-1.5">Progress</p>
+                        <p id="stat-percent" class="text-2xl font-bold font-mono text-primary">0%</p>
+                    </div>
+                </div>
+                <div class="progress-track h-2">
+                    <div id="progress-bar" class="progress-fill w-0"></div>
+                </div>
+                <div class="flex justify-between items-center text-xs font-mono text-zinc-600">
+                    <span id="progress-label-left">Awaiting payload...</span>
+                    <span id="progress-label-right"></span>
+                </div>
+            </div>
+
+            <!-- Terminal -->
+            <div class="glass rounded-2xl overflow-hidden flex flex-col flex-1 min-h-[270px] relative">
+                <div class="flex items-center gap-2 px-4 py-2.5 border-b border-zinc-800/80 bg-black/30">
+                    <div class="flex gap-1.5">
+                        <div class="w-3 h-3 rounded-full bg-danger/70"></div>
+                        <div class="w-3 h-3 rounded-full bg-warning/70"></div>
+                        <div class="w-3 h-3 rounded-full bg-success/70"></div>
+                    </div>
+                    <span class="text-xs font-mono text-zinc-600 ml-1">turbo_engine_v5.exe</span>
+                    <div class="ml-auto flex items-center gap-1.5">
+                        <div id="term-dot" class="w-1.5 h-1.5 rounded-full bg-zinc-700"></div>
+                        <span id="term-live" class="text-xs font-mono text-zinc-600">standby</span>
+                    </div>
+                </div>
+                <div class="terminal-scanline"></div>
+                <div id="console-output" class="p-4 font-mono text-xs overflow-y-auto flex-1 space-y-1.5 max-h-[320px] relative z-10">
+                    <div><span class="text-zinc-600">[--:--:--]</span> <span class="text-primary">[SYS]</span> <span class="text-zinc-400">Turbo Optimizer v5.0 initialized.</span></div>
+                    <div><span class="text-zinc-600">[--:--:--]</span> <span class="text-primary">[SYS]</span> <span class="text-zinc-400">Web Worker engine loaded. WASM optional modules ready.</span></div>
+                    <div><span class="text-zinc-600">[--:--:--]</span> <span class="text-primary">[SYS]</span> <span class="text-zinc-400">Awaiting payload injection...</span></div>
+                </div>
+            </div>
+
+        </div><!-- end right col -->
+    </main>
+
+    <!-- ── FOOTER ── -->
+    <footer class="max-w-6xl mx-auto w-full mt-6 flex justify-between items-center text-xs font-mono text-zinc-700">
+        <span>Turbo Optimizer v5.0 &bull; All processing is 100% local. No data leaves your device unless you explicitly share.</span>
+        <span id="footer-count"></span>
+    </footer>
+
+<script>
+/* ====================================================================
+   INLINE WEB WORKER — High-performance line processor
+   ==================================================================== */
+const WORKER_CODE = `
+self.onmessage = async function(e) {
+    const { files } = e.data;
+    const uniqueLines = new Set();
+    const domainCounts = {};
+    let totalProcessed = 0;
+    let totalDupes = 0;
+    let currentFileIndex = 0;
+    const startTime = performance.now();
+    const UPDATE_INTERVAL = 8000;
+    let lastUpdateLines = 0;
+    let lastUpdateTime = startTime;
+
+    for (const file of files) {
+        currentFileIndex++;
+        self.postMessage({ type: 'log', msg: 'Mounting: ' + file.name + ' (' + fmtBytes(file.size) + ')' });
+        try {
+            const text = await file.text();
+            let si = 0, ei = 0;
+            const len = text.length;
+            while (si < len) {
+                ei = text.indexOf('\\n', si);
+                if (ei === -1) ei = len;
+                let line = text.substring(si, ei).trim();
+                si = ei + 1;
+                if (!line) continue;
+                totalProcessed++;
+                const sepIdx = line.indexOf(':');
+                if (sepIdx === -1) continue;
+                const pipeIdx = line.indexOf('|');
+                if (pipeIdx > sepIdx) line = line.substring(0, pipeIdx).trim();
+                if (line.length < 5) continue;
+                if (uniqueLines.has(line)) {
+                    totalDupes++;
+                } else {
+                    uniqueLines.add(line);
+                    const atIdx = line.indexOf('@');
+                    if (atIdx > -1) {
+                        const ps = line.indexOf(':', atIdx);
+                        if (ps > -1) {
+                            const dom = line.substring(atIdx + 1, ps).toLowerCase();
+                            if (dom) domainCounts[dom] = (domainCounts[dom] || 0) + 1;
+                        }
+                    }
+                }
+                if (totalProcessed - lastUpdateLines > UPDATE_INTERVAL) {
+                    const now = performance.now();
+                    const dt = (now - lastUpdateTime) / 1000;
+                    const spd = Math.floor((totalProcessed - lastUpdateLines) / dt);
+                    postStats(totalProcessed, uniqueLines.size, totalDupes, domainCounts, spd);
+                    const fp = (si / len) * 100;
+                    const op = ((currentFileIndex - 1) * 100 + fp) / files.length;
+                    self.postMessage({ type: 'progress', percent: op });
+                    lastUpdateLines = totalProcessed;
+                    lastUpdateTime = now;
+                }
+            }
+            self.postMessage({ type: 'log', msg: 'Done: ' + file.name + '. Valid so far: ' + uniqueLines.size.toLocaleString() });
+        } catch (err) {
+            self.postMessage({ type: 'error', msg: 'Error in ' + file.name + ': ' + err.message });
+        }
+    }
+
+    const totalSec = (performance.now() - startTime) / 1000;
+    const finalSpd = Math.floor(totalProcessed / totalSec);
+    postStats(totalProcessed, uniqueLines.size, totalDupes, domainCounts, finalSpd);
+    self.postMessage({ type: 'log', msg: 'All files processed in ' + totalSec.toFixed(2) + 's. Building output blob...' });
+
+    const finalStr = Array.from(uniqueLines).join('\\n');
+    const blob = new Blob([finalStr], { type: 'text/plain' });
+    self.postMessage({ type: 'done', blob, uniqueCount: uniqueLines.size, totalTime: totalSec });
+};
+
+function postStats(total, unique, dupes, domains, speed) {
+    let topDomain = '-'; let maxC = 0;
+    for (let d in domains) { if (domains[d] > maxC) { maxC = domains[d]; topDomain = d; } }
+    self.postMessage({
+        type: 'stats',
+        data: { total, unique, dupes, topDomain: maxC > 0 ? topDomain + ' (' + maxC + ')' : '-', speed }
+    });
+}
+
+function fmtBytes(b, d = 1) {
+    if (!b) return '0 B';
+    const k = 1024, s = ['B','KB','MB','GB'];
+    const i = Math.floor(Math.log(b) / Math.log(k));
+    return parseFloat((b / Math.pow(k, i)).toFixed(d)) + ' ' + s[i];
+}
+`;
+
+/* ====================================================================
+   DOM REFERENCES
+   ==================================================================== */
+const dropZone       = document.getElementById('drop-zone');
+const fileInput      = document.getElementById('file-input');
+const actionPanel    = document.getElementById('action-panel');
+const btnDownload    = document.getElementById('btn-download');
+const btnShare       = document.getElementById('btn-share');
+const btnCopy        = document.getElementById('btn-copy');
+const shareContainer = document.getElementById('share-container');
+const consoleOut     = document.getElementById('console-output');
+const progressBar    = document.getElementById('progress-bar');
+const statPercent    = document.getElementById('stat-percent');
+const statusDot      = document.getElementById('status-dot');
+const statusText     = document.getElementById('status-text');
+const termDot        = document.getElementById('term-dot');
+const termLive       = document.getElementById('term-live');
+const progressLabelL = document.getElementById('progress-label-left');
+const progressLabelR = document.getElementById('progress-label-right');
+
+let resultBlob       = null;
+let finalUniqueCount = 0;
+let worker           = null;
+
+const workerBlob = new Blob([WORKER_CODE], { type: 'application/javascript' });
+const workerUrl  = URL.createObjectURL(workerBlob);
+
+/* ====================================================================
+   DRAG & DROP
+   ==================================================================== */
+['dragenter','dragover','dragleave','drop'].forEach(ev =>
+    dropZone.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); })
+);
+['dragenter','dragover'].forEach(ev =>
+    dropZone.addEventListener(ev, () => dropZone.classList.add('drop-active'))
+);
+['dragleave','drop'].forEach(ev =>
+    dropZone.addEventListener(ev, () => dropZone.classList.remove('drop-active'))
+);
+dropZone.addEventListener('drop', e => processFiles(e.dataTransfer.files));
+fileInput.addEventListener('change', e => processFiles(e.target.files));
+
+/* ====================================================================
+   FILE PROCESSING
+   ==================================================================== */
+function processFiles(rawFiles) {
+    const files = Array.from(rawFiles).filter(f => f.name.endsWith('.txt'));
+    if (!files.length) { log('Invalid payload. Only .txt files accepted.', 'error'); return; }
+
+    if (worker) { worker.terminate(); worker = null; }
+    worker = new Worker(workerUrl);
+
+    resetUI();
+    setStatus('processing');
+    log('Intercepted ' + files.length + ' file(s). Igniting engine...');
+    log('Total size: ' + fmtBytes(files.reduce((a, f) => a + f.size, 0)));
+
+    progressLabelL.textContent = 'Processing ' + files.length + ' file(s)...';
+    worker.postMessage({ files });
+
+    worker.onmessage = function(e) {
+        const { type, data, msg, percent, blob, uniqueCount, totalTime } = e.data;
+        if (type === 'log')      { log(msg); }
+        else if (type === 'error') { log(msg, 'error'); }
+        else if (type === 'stats') { updateStats(data); }
+        else if (type === 'progress') {
+            const p = Math.min(100, percent);
+            progressBar.style.width = p + '%';
+            statPercent.textContent = Math.round(p) + '%';
+            progressLabelR.textContent = Math.round(p) + '% complete';
+        }
+        else if (type === 'done') {
+            resultBlob       = blob;
+            finalUniqueCount = uniqueCount;
+            progressBar.style.width = '100%';
+            statPercent.textContent = '100%';
+            document.getElementById('stat-speed').textContent = '0';
+            progressLabelL.textContent = 'Complete.';
+            progressLabelR.textContent = totalTime.toFixed(2) + 's elapsed';
+            document.getElementById('footer-count').textContent = uniqueCount.toLocaleString() + ' lines ready';
+            setStatus('done');
+            log('Operation finished in ' + totalTime.toFixed(2) + 's. ' + uniqueCount.toLocaleString() + ' clean lines ready.', 'success');
+
+            actionPanel.classList.remove('hidden');
+            actionPanel.style.animation = 'fadeSlideUp 0.4s ease forwards';
+        }
+    };
+}
+
+/* ====================================================================
+   SHARE — PARALLEL DUAL UPLOAD
+   ==================================================================== */
+btnShare.addEventListener('click', async () => {
+    if (!resultBlob) return;
+
+    // Show cards immediately in loading state
+    shareContainer.classList.remove('hidden');
+    resetShareCards();
+
+    const originalHTML = btnShare.innerHTML;
+    btnShare.disabled = true;
+    btnShare.innerHTML = `<svg class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Uploading...`;
+
+    const [gofileResult, catboxResult] = await Promise.allSettled([
+        uploadGoFile(resultBlob, finalUniqueCount),
+        uploadCatbox(resultBlob, finalUniqueCount)
+    ]);
+
+    // GoFile result
+    if (gofileResult.status === 'fulfilled' && gofileResult.value.success) {
+        showCardSuccess('gofile', gofileResult.value.url, 'No ads. Direct link. Permanent storage.');
+        log('GoFile.io upload success: ' + gofileResult.value.url, 'success');
+    } else {
+        const err = gofileResult.reason || (gofileResult.value && gofileResult.value.error) || 'Upload failed';
+        showCardFailed('gofile', typeof err === 'string' ? err : err.message || 'Unknown error');
+        log('GoFile.io failed: ' + (typeof err === 'string' ? err : err.message), 'error');
+    }
+
+    // Catbox result
+    if (catboxResult.status === 'fulfilled' && catboxResult.value.success) {
+        showCardSuccess('catbox', catboxResult.value.url, 'No ads. 24h TTL. Direct download link.');
+        log('Litterbox upload success: ' + catboxResult.value.url, 'success');
+    } else {
+        const err = catboxResult.reason || (catboxResult.value && catboxResult.value.error) || 'Upload failed';
+        showCardFailed('catbox', typeof err === 'string' ? err : err.message || 'Unknown error');
+        log('Litterbox failed: ' + (typeof err === 'string' ? err : err.message), 'error');
+    }
+
+    btnShare.disabled = false;
+    btnShare.innerHTML = originalHTML;
+});
+
+async function uploadGoFile(blob, count) {
+    try {
+        // Step 1: Get best server
+        const serverRes = await fetch('https://api.gofile.io/servers', {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+        });
+        if (!serverRes.ok) throw new Error('GoFile server resolve failed (' + serverRes.status + ')');
+        const serverData = await serverRes.json();
+        if (serverData.status !== 'ok') throw new Error('GoFile API error: ' + (serverData.message || 'unknown'));
+
+        // Pick the first server from the list
+        const servers = serverData.data && serverData.data.servers;
+        if (!servers || !servers.length) throw new Error('No GoFile servers available');
+        const serverName = servers[0].name;
+
+        // Step 2: Upload
+        const form = new FormData();
+        form.append('file', blob, 'optimized_' + count + '.txt');
+        const uploadRes = await fetch('https://' + serverName + '.gofile.io/contents/uploadfile', {
+            method: 'POST',
+            body: form
+        });
+        if (!uploadRes.ok) throw new Error('GoFile upload HTTP ' + uploadRes.status);
+        const uploadData = await uploadRes.json();
+        if (uploadData.status !== 'ok') throw new Error('GoFile upload error: ' + (uploadData.message || 'unknown'));
+
+        const url = uploadData.data && uploadData.data.downloadPage;
+        if (!url) throw new Error('GoFile returned no URL');
+        return { success: true, url };
+    } catch (err) {
+        return { success: false, error: err.message };
+    }
+}
+
+async function uploadCatbox(blob, count) {
+    try {
+        const MAX = 1024 * 1024 * 1000; // ~1 GB
+        if (blob.size > MAX) throw new Error('File exceeds 1 GB Catbox limit. Use GoFile instead.');
+        const form = new FormData();
+        form.append('reqtype', 'fileupload');
+        form.append('time', '24h');
+        form.append('fileToUpload', blob, 'optimized_' + count + '.txt');
+        const res = await fetch('https://litterbox.catbox.moe/resources/internals/api.php', {
+            method: 'POST',
+            body: form
+        });
+        if (!res.ok) throw new Error('Catbox HTTP ' + res.status);
+        const text = await res.text();
+        if (!text.startsWith('https://')) throw new Error('Catbox returned invalid response: ' + text.substring(0, 80));
+        return { success: true, url: text.trim() };
+    } catch (err) {
+        return { success: false, error: err.message };
+    }
+}
+
+/* ====================================================================
+   SHARE CARD UI HELPERS
+   ==================================================================== */
+function resetShareCards() {
+    // GoFile
+    document.getElementById('card-gofile').className = 'upload-card gofile-card';
+    document.getElementById('gofile-link-row').classList.add('hidden');
+    document.getElementById('gofile-note').classList.add('hidden');
+    document.getElementById('gofile-status').innerHTML = `
+        <svg class="spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00d9ff" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+        <span class="text-xs font-mono text-zinc-400">Uploading...</span>`;
+    // Catbox
+    document.getElementById('card-catbox').className = 'upload-card catbox-card';
+    document.getElementById('catbox-link-row').classList.add('hidden');
+    document.getElementById('catbox-note').classList.add('hidden');
+    document.getElementById('catbox-status').innerHTML = `
+        <svg class="spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+        <span class="text-xs font-mono text-zinc-400">Uploading...</span>`;
+}
+
+function showCardSuccess(provider, url, note) {
+    const isGofile = provider === 'gofile';
+    const card  = document.getElementById('card-' + provider);
+    const stat  = document.getElementById(provider + '-status');
+    const row   = document.getElementById(provider + '-link-row');
+    const inp   = document.getElementById(provider + '-link');
+    const noteEl = document.getElementById(provider + '-note');
+    const color = isGofile ? '#00d9ff' : '#f97316';
+
+    card.classList.add(isGofile ? 'success-gofile' : 'success-catbox');
+    stat.innerHTML = `
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+        <span class="text-xs font-mono" style="color:${color}">Success</span>`;
+    inp.value = url;
+    row.classList.remove('hidden');
+    noteEl.textContent = note;
+    noteEl.classList.remove('hidden');
+}
+
+function showCardFailed(provider, errMsg) {
+    const card  = document.getElementById('card-' + provider);
+    const stat  = document.getElementById(provider + '-status');
+    const noteEl = document.getElementById(provider + '-note');
+
+    card.classList.add('failed-card');
+    stat.innerHTML = `
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span class="text-xs font-mono text-danger">Failed</span>`;
+    noteEl.textContent = errMsg;
+    noteEl.classList.remove('hidden');
+}
+
+/* ====================================================================
+   COPY LINK HELPER (global so onclick= works)
+   ==================================================================== */
+window.copyLink = function(inputId, btn) {
+    const val = document.getElementById(inputId).value;
+    if (!val) return;
+    navigator.clipboard.writeText(val).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'COPIED!';
+        setTimeout(() => btn.textContent = orig, 1800);
+    }).catch(() => {
+        document.getElementById(inputId).select();
+        document.execCommand('copy');
+    });
+};
+
+/* ====================================================================
+   DOWNLOAD
+   ==================================================================== */
+btnDownload.addEventListener('click', () => {
+    if (!resultBlob) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(resultBlob);
+    const d = new Date();
+    const ts = d.getFullYear() + '' +
+        String(d.getMonth()+1).padStart(2,'0') +
+        String(d.getDate()).padStart(2,'0') + '_' +
+        String(d.getHours()).padStart(2,'0') +
+        String(d.getMinutes()).padStart(2,'0');
+    a.download = 'optimized_' + ts + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    log('Payload saved to local drive: optimized_' + ts + '.txt', 'success');
+});
+
+/* ====================================================================
+   COPY TO CLIPBOARD
+   ==================================================================== */
+btnCopy.addEventListener('click', async () => {
+    if (!resultBlob) return;
+    try {
+        const text = await resultBlob.text();
+        if (text.length > 600000) log('Large payload detected. Clipboard write may be slow...', 'info');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+        } else {
+            const t = document.createElement('textarea');
+            t.value = text;
+            document.body.appendChild(t);
+            t.select();
+            document.execCommand('copy');
+            document.body.removeChild(t);
+        }
+        const orig = btnCopy.innerHTML;
+        btnCopy.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22d3a5" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg> Copied!`;
+        setTimeout(() => btnCopy.innerHTML = orig, 2000);
+        log('Payload injected to clipboard.', 'success');
+    } catch (err) {
+        log('Clipboard write failed: ' + err.message, 'error');
+    }
+});
+
+/* ====================================================================
+   UI UTILITIES
+   ==================================================================== */
+function updateStats(d) {
+    document.getElementById('stat-total').textContent  = d.total.toLocaleString();
+    document.getElementById('stat-unique').textContent = d.unique.toLocaleString();
+    document.getElementById('stat-dupes').textContent  = d.dupes.toLocaleString();
+    document.getElementById('stat-speed').textContent  = d.speed >= 0 ? d.speed.toLocaleString() : '0';
+    document.getElementById('stat-domain').textContent = d.topDomain || '—';
+}
+
+function resetUI() {
+    updateStats({ total: 0, unique: 0, dupes: 0, speed: 0, topDomain: '—' });
+    progressBar.style.width = '0%';
+    statPercent.textContent = '0%';
+    progressLabelL.textContent = 'Initializing...';
+    progressLabelR.textContent = '';
+    consoleOut.innerHTML = '';
+    actionPanel.classList.add('hidden');
+    shareContainer.classList.add('hidden');
+    document.getElementById('footer-count').textContent = '';
+    resultBlob = null;
+    finalUniqueCount = 0;
+}
+
+function setStatus(state) {
+    if (state === 'processing') {
+        statusText.textContent = 'Processing';
+        statusDot.className = 'w-2 h-2 rounded-full bg-primary pulse-dot';
+        termDot.className = 'w-1.5 h-1.5 rounded-full bg-primary pulse-dot';
+        termLive.textContent = 'live';
+        termLive.style.color = '#00d9ff';
+    } else if (state === 'done') {
+        statusText.textContent = 'Ready';
+        statusDot.className = 'w-2 h-2 rounded-full bg-success';
+        termDot.className = 'w-1.5 h-1.5 rounded-full bg-success';
+        termLive.textContent = 'done';
+        termLive.style.color = '#22d3a5';
+    }
+}
+
+function log(msg, type = 'info') {
+    const d = new Date();
+    const t = String(d.getHours()).padStart(2,'0') + ':' +
+              String(d.getMinutes()).padStart(2,'0') + ':' +
+              String(d.getSeconds()).padStart(2,'0');
+    const el = document.createElement('div');
+    let prefixColor = '#00d9ff', prefix = 'SYS', msgColor = '#a1a1aa';
+    if (type === 'success') { prefixColor = '#22d3a5'; prefix = 'OK';  msgColor = '#22d3a5'; }
+    if (type === 'error')   { prefixColor = '#f43f5e'; prefix = 'ERR'; msgColor = '#f43f5e'; }
+    el.innerHTML = `<span style="color:#3f3f52">[${t}]</span> <span style="color:${prefixColor}">[${prefix}]</span> <span style="color:${msgColor}">${msg}</span>`;
+    consoleOut.appendChild(el);
+    consoleOut.scrollTop = consoleOut.scrollHeight;
+}
+
+function fmtBytes(b, d = 1) {
+    if (!b) return '0 B';
+    const k = 1024, s = ['B','KB','MB','GB'];
+    const i = Math.floor(Math.log(b) / Math.log(k));
+    return parseFloat((b / Math.pow(k, i)).toFixed(d)) + ' ' + s[i];
+}
+</script>
+</body>
+</html>
